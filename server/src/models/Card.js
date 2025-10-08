@@ -25,7 +25,7 @@ class Card {
 
     static async create(cardData) {
         try {
-            const { title, content, position, size } = cardData;
+            const { title, content, position, size, location } = cardData;
             
             // Validar tamanho
             const validSizes = ['small', 'medium', 'large'];
@@ -33,6 +33,14 @@ class Card {
             
             if (!validSizes.includes(cardSize)) {
                 throw new Error('Tamanho inválido. Use: small, medium ou large');
+            }
+
+            // Validar location
+            const validLocations = ['dashboard', 'carousel'];
+            const cardLocation = location || 'dashboard';
+            
+            if (!validLocations.includes(cardLocation)) {
+                throw new Error('Location inválido. Use: dashboard ou carousel');
             }
 
             // Se position não for fornecida, buscar a próxima disponível
@@ -45,15 +53,16 @@ class Card {
             }
 
             const sql = `
-                INSERT INTO cards (title, content, position, size)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO cards (title, content, position, size, location)
+                VALUES (?, ?, ?, ?, ?)
             `;
             
             const result = await runQuery(sql, [
                 title,
                 content || '',
                 cardPosition,
-                cardSize
+                cardSize,
+                cardLocation
             ]);
 
             // Buscar o card criado
@@ -66,7 +75,7 @@ class Card {
 
     static async update(id, cardData) {
         try {
-            const { title, content, position, size } = cardData;
+            const { title, content, position, size, location } = cardData;
             
             const existingCard = await Card.findById(id);
             if (!existingCard) {
@@ -77,6 +86,13 @@ class Card {
                 const validSizes = ['small', 'medium', 'large'];
                 if (!validSizes.includes(size)) {
                     throw new Error('Tamanho inválido. Use: small, medium ou large');
+                }
+            }
+
+            if (location) {
+                const validLocations = ['dashboard', 'carousel'];
+                if (!validLocations.includes(location)) {
+                    throw new Error('Location inválido. Use: dashboard ou carousel');
                 }
             }
 
@@ -98,6 +114,10 @@ class Card {
             if (size !== undefined) {
                 updates.push('size = ?');
                 params.push(size);
+            }
+            if (location !== undefined) {
+                updates.push('location = ?');
+                params.push(location);
             }
 
             if (updates.length === 0) {

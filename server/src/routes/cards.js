@@ -6,7 +6,6 @@ const {
     createCard,
     updateCard,
     deleteCard,
-    reorderCards,
     getCardsBySize
 } = require('../controllers/cardController');
 

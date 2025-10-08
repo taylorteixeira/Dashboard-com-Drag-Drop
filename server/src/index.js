@@ -4,7 +4,7 @@ const { initializeDatabase } = require('./config/initDb');
 const cardRoutes = require('./routes/cards');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
 app.use(cors({
     origin: '*', 
@@ -29,19 +29,19 @@ app.get('/', (req, res) => {
         version: '1.0.0',
         endpoints: {
             cards: {
-                getAll: 'GET /cards',
-                getById: 'GET /cards/:id',
-                create: 'POST /cards',
-                update: 'PUT /cards/:id',
-                delete: 'DELETE /cards/:id',
-                getBySize: 'GET /cards/size/:size'
+                getAll: 'GET /api/cards',
+                getById: 'GET /api/cards/:id',
+                create: 'POST /api/cards',
+                update: 'PUT /api/cards/:id',
+                delete: 'DELETE /api/cards/:id',
+                getBySize: 'GET /api/cards/size/:size'
             }
         },
         documentation: 'Consulte o README.md para mais informações'
     });
 });
 
-app.use('/cards', cardRoutes);
+app.use('/api/cards', cardRoutes);
 
 
 app.use((req, res) => {

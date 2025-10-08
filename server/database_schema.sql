@@ -9,16 +9,20 @@ CREATE TABLE IF NOT EXISTS cards (
     content TEXT,
     position INTEGER NOT NULL DEFAULT 0,
     size VARCHAR(20) NOT NULL DEFAULT 'medium',
+    location VARCHAR(20) NOT NULL DEFAULT 'dashboard',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     
     -- Validação do campo size
-    CHECK (size IN ('small', 'medium', 'large'))
+    CHECK (size IN ('small', 'medium', 'large')),
+    -- Validação do campo location
+    CHECK (location IN ('dashboard', 'carousel'))
 );
 
 -- Índices para melhorar performance
 CREATE INDEX IF NOT EXISTS idx_cards_position ON cards(position);
 CREATE INDEX IF NOT EXISTS idx_cards_size ON cards(size);
+CREATE INDEX IF NOT EXISTS idx_cards_location ON cards(location);
 CREATE INDEX IF NOT EXISTS idx_cards_created_at ON cards(created_at);
 
 -- Trigger para atualizar automaticamente o campo updated_at
@@ -33,13 +37,16 @@ END;
 -- Dados de exemplo (opcional)
 -- ============================================
 
+-- Limpar dados existentes antes de inserir
+DELETE FROM cards;
+
 -- Inserir alguns cards de exemplo
-INSERT INTO cards (title, content, position, size) VALUES
-    ('Tarefa 1', 'Implementar autenticação', 1, 'small'),
-    ('Tarefa 2', 'Criar dashboard principal', 2, 'medium'),
-    ('Tarefa 3', 'Desenvolver API REST completa com todos os endpoints necessários', 3, 'large'),
-    ('Tarefa 4', 'Testes unitários', 4, 'medium'),
-    ('Tarefa 5', 'Deploy em produção', 5, 'small');
+INSERT INTO cards (id, title, content, position, size, location) VALUES
+    (1, 'Tarefa 1', 'Implementar autenticação', 1, 'small', 'dashboard'),
+    (2, 'Tarefa 2', 'Criar dashboard principal', 2, 'medium', 'dashboard'),
+    (3, 'Tarefa 3', 'Desenvolver API REST completa com todos os endpoints necessários', 3, 'large', 'dashboard'),
+    (4, 'Tarefa 4', 'Testes unitários', 4, 'medium', 'carousel'),
+    (5, 'Tarefa 5', 'Deploy em produção', 5, 'small', 'carousel');
 
 -- ============================================
 -- Consultas úteis

@@ -46,7 +46,7 @@ const getCardById = async (req, res) => {
 
 const createCard = async (req, res) => {
     try {
-        const { title, content, position, size } = req.body;
+        const { title, content, position, size, location } = req.body;
 
         // Validação básica
         if (!title || title.trim() === '') {
@@ -60,7 +60,8 @@ const createCard = async (req, res) => {
             title: title.trim(),
             content: content || '',
             position,
-            size: size || 'medium'
+            size: size || 'medium',
+            location: location || 'dashboard'
         };
 
         const newCard = await Card.create(cardData);
@@ -83,11 +84,11 @@ const createCard = async (req, res) => {
 const updateCard = async (req, res) => {
     try {
         const { id } = req.params;
-        const { title, content, position, size } = req.body;
+        const { title, content, position, size, location } = req.body;
 
         // Validação: pelo menos um campo deve ser fornecido
         if (title === undefined && content === undefined && 
-            position === undefined && size === undefined) {
+            position === undefined && size === undefined && location === undefined) {
             return res.status(400).json({
                 success: false,
                 message: 'Nenhum campo para atualizar foi fornecido'
@@ -99,6 +100,7 @@ const updateCard = async (req, res) => {
         if (content !== undefined) cardData.content = content;
         if (position !== undefined) cardData.position = position;
         if (size !== undefined) cardData.size = size;
+        if (location !== undefined) cardData.location = location;
 
         const updatedCard = await Card.update(id, cardData);
 
