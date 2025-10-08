@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900;
+  }
+}
+
+@layer components {
+  .card-small {
+    @apply h-32;
+  }
+
+  .card-medium {
+    @apply h-48;
+  }
+
+  .card-large {
+    @apply h-64;
+  }
+}
