@@ -32,10 +32,10 @@ export const AddCardButton: React.FC<AddCardButtonProps> = ({ onAddCard }) => {
     <>
       <button
         onClick={() => setIsModalOpen(true)}
-        className="fixed bottom-24 right-8 w-14 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all flex items-center justify-center text-2xl font-bold z-50"
+        className="fixed bottom-24 right-8 w-14 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all flex items-center justify-center z-50"
         title="Adicionar card"
       >
-        +
+        <span className="text-3xl leading-none pb-0.5">+</span>
       </button>
 
       {isModalOpen && (

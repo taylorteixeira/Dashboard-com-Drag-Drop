@@ -55,4 +55,14 @@ export const cardService = {
   ): Promise<void> {
     await axios.post(`${API_BASE_URL}/cards/reorder`, { cards })
   },
+
+  async getCardsBySize(size: string): Promise<Card[]> {
+    const response = await axios.get<{ success: boolean; data: any[] }>(
+      `${API_BASE_URL}/cards/size/${size}`
+    )
+    return response.data.data.map((card: any) => ({
+      ...card,
+      createdAt: card.created_at,
+    }))
+  },
 }

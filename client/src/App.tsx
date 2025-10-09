@@ -21,6 +21,7 @@ function App() {
   const [activeId, setActiveId] = React.useState<number | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
+  const [selectedSize, setSelectedSize] = React.useState<string>("all")
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -33,12 +34,19 @@ function App() {
   // Carregar cards do servidor
   React.useEffect(() => {
     loadCards()
-  }, [])
+  }, [selectedSize])
 
   const loadCards = async () => {
     try {
       setLoading(true)
-      const data = await cardService.getAllCards()
+      let data: CardType[]
+
+      if (selectedSize === "all") {
+        data = await cardService.getAllCards()
+      } else {
+        data = await cardService.getCardsBySize(selectedSize)
+      }
+
       const sortedData = data.sort((a, b) => {
         if (a.location !== b.location) {
           return a.location === "dashboard" ? -1 : 1
@@ -137,8 +145,7 @@ function App() {
       } catch (err) {
         console.error("Erro ao mover card:", err)
       }
-    }
-    else if (
+    } else if (
       overCard &&
       active.id !== over.id &&
       activeCard.location === overCard.location
@@ -207,10 +214,29 @@ function App() {
       onDragCancel={handleDragCancel}
     >
       <div className="min-h-screen flex flex-col bg-gray-50">
-        {/* Header */}
         <header className="bg-white shadow-sm border-b border-gray-200 py-4 px-6">
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex items-center justify-between max-w-7xl mx-auto">
             <h1 className="text-3xl font-bold text-gray-800">Dashboard</h1>
+
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="sizeFilter"
+                className="text-sm font-medium text-gray-700"
+              >
+                Filtrar:
+              </label>
+              <select
+                id="sizeFilter"
+                value={selectedSize}
+                onChange={(e) => setSelectedSize(e.target.value)}
+                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white appearance-none"
+              >
+                <option value="all">Todos</option>
+                <option value="Pequeno">Pequeno</option>
+                <option value="Médio">Médio</option>
+                <option value="Grande">Grande</option>
+              </select>
+            </div>
           </div>
           {error && (
             <p className="text-sm text-yellow-600 mt-2 text-center">
