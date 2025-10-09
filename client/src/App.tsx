@@ -39,13 +39,10 @@ function App() {
     try {
       setLoading(true)
       const data = await cardService.getAllCards()
-      // Ordenar cards por location e position
       const sortedData = data.sort((a, b) => {
-        // Primeiro por location (dashboard antes de carousel)
         if (a.location !== b.location) {
           return a.location === "dashboard" ? -1 : 1
         }
-        // Depois por position
         return a.position - b.position
       })
       setCards(sortedData)
@@ -98,7 +95,6 @@ function App() {
       await cardService.updateCard(id, updates)
     } catch (err) {
       console.error("Erro ao editar card:", err)
-      // Manter a mudança local mesmo se falhar no servidor
     }
   }
 
@@ -121,23 +117,19 @@ function App() {
     const overCard = cards.find((card) => card.id === over.id)
     let targetLocation: "dashboard" | "carousel" = activeCard.location
 
-    // Determinar a location de destino
     if (over.id === "dashboard" || over.id === "carousel") {
       targetLocation = over.id as "dashboard" | "carousel"
     } else if (overCard) {
       targetLocation = overCard.location
     }
 
-    // Caso 1: Mudança de location (dashboard ↔ carousel)
     if (activeCard.location !== targetLocation) {
       const updatedCard = { ...activeCard, location: targetLocation }
 
-      // Atualizar estado local
       setCards((prev) =>
         prev.map((card) => (card.id === activeCard.id ? updatedCard : card))
       )
 
-      // Sincronizar com servidor
       try {
         await cardService.updateCard(activeCard.id, {
           location: targetLocation,
@@ -146,7 +138,6 @@ function App() {
         console.error("Erro ao mover card:", err)
       }
     }
-    // Caso 2: Reordenação dentro da mesma location
     else if (
       overCard &&
       active.id !== over.id &&
@@ -162,18 +153,15 @@ function App() {
       const newIndex = cardsInLocation.findIndex((card) => card.id === over.id)
 
       if (oldIndex !== -1 && newIndex !== -1) {
-        // Reordenar array
         const reordered = [...cardsInLocation]
         const [movedCard] = reordered.splice(oldIndex, 1)
         reordered.splice(newIndex, 0, movedCard)
 
-        // Atualizar posições
         const updatedCards = reordered.map((card, index) => ({
           ...card,
           position: index,
         }))
 
-        // Atualizar estado com cards reordenados + cards de outra location
         const otherCards = cards.filter(
           (card) => card.location !== activeCard.location
         )
@@ -222,7 +210,6 @@ function App() {
         {/* Header */}
         <header className="bg-white shadow-sm border-b border-gray-200 py-4 px-6">
           <div className="flex items-center justify-center gap-3">
-            <img src="/logo.svg" alt="Logo" className="w-10 h-10" />
             <h1 className="text-3xl font-bold text-gray-800">Dashboard</h1>
           </div>
           {error && (

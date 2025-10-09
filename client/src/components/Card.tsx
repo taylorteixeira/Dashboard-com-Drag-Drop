@@ -2,7 +2,7 @@ import React from "react"
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { Card as CardType } from "../types/card"
-import { Modal } from "./Modal"
+import { RemoveModal } from "./RemoveModal"
 import { EditModal } from "./EditModal"
 
 interface CardProps {
@@ -118,7 +118,7 @@ export const Card: React.FC<CardProps> = ({ card, onDelete, onEdit }) => {
         }}
       />
 
-      <Modal
+      <RemoveModal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={() => onDelete(card.id)}

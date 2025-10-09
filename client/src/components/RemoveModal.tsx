@@ -1,6 +1,6 @@
 import React from "react"
 
-interface ModalProps {
+interface RemoveModalProps {
   isOpen: boolean
   onClose: () => void
   onConfirm: () => void
@@ -8,7 +8,7 @@ interface ModalProps {
   message: string
 }
 
-export const Modal: React.FC<ModalProps> = ({
+export const RemoveModal: React.FC<RemoveModalProps> = ({
   isOpen,
   onClose,
   onConfirm,

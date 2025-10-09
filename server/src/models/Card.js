@@ -27,15 +27,13 @@ class Card {
     try {
       const { title, content, position, size, location } = cardData
 
-      // Validar tamanho
-      const validSizes = ["small", "medium", "large"]
-      const cardSize = size || "medium"
+      const validSizes = ["Pequeno", "Médio", "Grande"]
+      const cardSize = size || "Médio"
 
       if (!validSizes.includes(cardSize)) {
-        throw new Error("Tamanho inválido. Use: small, medium ou large")
+        throw new Error("Tamanho inválido. Use: Pequeno, Médio ou Grande")
       }
 
-      // Validar location
       const validLocations = ["dashboard", "carousel"]
       const cardLocation = location || "dashboard"
 
@@ -43,7 +41,6 @@ class Card {
         throw new Error("Location inválido. Use: dashboard ou carousel")
       }
 
-      // Se position não for fornecida, buscar a próxima disponível
       let cardPosition = position
       if (cardPosition === undefined || cardPosition === null) {
         const maxPositionRow = await getQuery(
@@ -83,9 +80,9 @@ class Card {
       }
 
       if (size) {
-        const validSizes = ["small", "medium", "large"]
+        const validSizes = ["Pequeno", "Médio", "Grande"]
         if (!validSizes.includes(size)) {
-          throw new Error("Tamanho inválido. Use: small, medium ou large")
+          throw new Error("Tamanho inválido. Use: Pequeno, Médio ou Grande")
         }
       }
 
@@ -180,9 +177,9 @@ class Card {
 
   static async findBySize(size) {
     try {
-      const validSizes = ["small", "medium", "large"]
+      const validSizes = ["Pequeno", "Médio", "Grande"]
       if (!validSizes.includes(size)) {
-        throw new Error("Tamanho inválido. Use: small, medium ou large")
+        throw new Error("Tamanho inválido. Use: Pequeno, Médio ou Grande")
       }
 
       const sql = "SELECT * FROM cards WHERE size = ? ORDER BY position ASC"

@@ -1,26 +1,28 @@
-const express = require('express');
-const router = express.Router();
+const express = require("express")
+const router = express.Router()
 const {
-    getAllCards,
-    getCardById,
-    createCard,
-    updateCard,
-    deleteCard,
-    getCardsBySize
-} = require('../controllers/cardController');
+  getAllCards,
+  getCardById,
+  createCard,
+  updateCard,
+  deleteCard,
+  reorderCards,
+  getCardsBySize,
+} = require("../controllers/cardController")
 
 // Rotas principais da API
-router.get('/', getAllCards);        
+router.get("/", getAllCards)
 
-router.get('/:id', getCardById);      
+router.get("/:id", getCardById)
 
-router.post('/', createCard);          
+router.post("/", createCard)
 
-router.put('/:id', updateCard);        
+router.put("/:id", updateCard)
 
-router.delete('/:id', deleteCard);         
+router.delete("/:id", deleteCard)
 
-// Rotas adicionais
-router.get('/size/:size', getCardsBySize); 
+router.post("/reorder", reorderCards)
 
-module.exports = router;
+router.get("/size/:size", getCardsBySize)
+
+module.exports = router
