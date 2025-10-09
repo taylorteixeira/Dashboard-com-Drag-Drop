@@ -95,4 +95,7 @@ PUT    /api/cards/:id          # Atualizar card
 DELETE /api/cards/:id          # Deletar card
 POST   /api/cards/reorder      # Reordenar cards
 GET    /api/cards/size/:size   # Buscar por tamanho
+
 ```
+## Foto Projeto
+<img width="1903" height="951" alt="image" src="https://github.com/user-attachments/assets/6f13a8a4-7426-4cd2-90d3-a904861ff28b" />
