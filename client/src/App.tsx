@@ -8,7 +8,6 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  DragOverEvent,
 } from "@dnd-kit/core"
 import { Dashboard } from "./components/Dashboard"
 import { Carousel } from "./components/Carousel"
@@ -40,11 +39,20 @@ function App() {
     try {
       setLoading(true)
       const data = await cardService.getAllCards()
-      setCards(data)
+      // Ordenar cards por location e position
+      const sortedData = data.sort((a, b) => {
+        // Primeiro por location (dashboard antes de carousel)
+        if (a.location !== b.location) {
+          return a.location === "dashboard" ? -1 : 1
+        }
+        // Depois por position
+        return a.position - b.position
+      })
+      setCards(sortedData)
       setError(null)
     } catch (err) {
       console.error("Erro ao carregar cards:", err)
-      setError("Falha ao carregar cards. Usando dados locais.")
+      setError("Não foi possível conectar ao servidor. Trabalhando offline.")
       // Se falhar, inicializa com array vazio
       setCards([])
     } finally {
@@ -79,18 +87,18 @@ function App() {
     }
   }
 
-  const handleReorderCards = async (newCards: CardType[]) => {
-    setCards(newCards)
-
+  const handleEditCard = async (id: number, updates: Partial<CardType>) => {
     try {
-      const cardsToUpdate = newCards.map((card) => ({
-        id: card.id,
-        position: card.position,
-        location: card.location,
-      }))
-      await cardService.reorderCards(cardsToUpdate)
+      // Atualizar localmente primeiro
+      setCards((prev) =>
+        prev.map((card) => (card.id === id ? { ...card, ...updates } : card))
+      )
+
+      // Sincronizar com o servidor
+      await cardService.updateCard(id, updates)
     } catch (err) {
-      console.error("Erro ao reordenar cards:", err)
+      console.error("Erro ao editar card:", err)
+      // Manter a mudança local mesmo se falhar no servidor
     }
   }
 
@@ -98,70 +106,92 @@ function App() {
     setActiveId(event.active.id as number)
   }
 
-  const handleDragOver = (event: DragOverEvent) => {
-    const { active, over } = event
-
-    if (!over) return
-
-    const activeCard = cards.find((card) => card.id === active.id)
-    const overContainer = over.data.current?.sortable?.containerId || over.id
-
-    if (activeCard && typeof overContainer === "string") {
-      const newLocation = overContainer as "dashboard" | "carousel"
-
-      if (activeCard.location !== newLocation) {
-        setCards((prev) =>
-          prev.map((card) =>
-            card.id === activeCard.id
-              ? { ...card, location: newLocation }
-              : card
-          )
-        )
-      }
-    }
-  }
-
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event
 
+    setActiveId(null)
+
     if (!over) {
-      setActiveId(null)
       return
     }
 
     const activeCard = cards.find((card) => card.id === active.id)
+    if (!activeCard) return
 
-    if (activeCard) {
-      let targetLocation: "dashboard" | "carousel" = activeCard.location
+    const overCard = cards.find((card) => card.id === over.id)
+    let targetLocation: "dashboard" | "carousel" = activeCard.location
 
-      if (over.id === "dashboard" || over.id === "carousel") {
-        targetLocation = over.id as "dashboard" | "carousel"
-      } else {
-        const overCard = cards.find((card) => card.id === over.id)
-        if (overCard) {
-          targetLocation = overCard.location
-        }
-      }
+    // Determinar a location de destino
+    if (over.id === "dashboard" || over.id === "carousel") {
+      targetLocation = over.id as "dashboard" | "carousel"
+    } else if (overCard) {
+      targetLocation = overCard.location
+    }
 
-      // Atualizar location do crd
+    // Caso 1: Mudança de location (dashboard ↔ carousel)
+    if (activeCard.location !== targetLocation) {
       const updatedCard = { ...activeCard, location: targetLocation }
 
+      // Atualizar estado local
+      setCards((prev) =>
+        prev.map((card) => (card.id === activeCard.id ? updatedCard : card))
+      )
+
+      // Sincronizar com servidor
       try {
         await cardService.updateCard(activeCard.id, {
           location: targetLocation,
         })
-        setCards((prev) =>
-          prev.map((card) => (card.id === activeCard.id ? updatedCard : card))
-        )
       } catch (err) {
         console.error("Erro ao mover card:", err)
-        setCards((prev) =>
-          prev.map((card) => (card.id === activeCard.id ? updatedCard : card))
-        )
       }
     }
+    // Caso 2: Reordenação dentro da mesma location
+    else if (
+      overCard &&
+      active.id !== over.id &&
+      activeCard.location === overCard.location
+    ) {
+      const cardsInLocation = cards.filter(
+        (card) => card.location === activeCard.location
+      )
 
-    setActiveId(null)
+      const oldIndex = cardsInLocation.findIndex(
+        (card) => card.id === active.id
+      )
+      const newIndex = cardsInLocation.findIndex((card) => card.id === over.id)
+
+      if (oldIndex !== -1 && newIndex !== -1) {
+        // Reordenar array
+        const reordered = [...cardsInLocation]
+        const [movedCard] = reordered.splice(oldIndex, 1)
+        reordered.splice(newIndex, 0, movedCard)
+
+        // Atualizar posições
+        const updatedCards = reordered.map((card, index) => ({
+          ...card,
+          position: index,
+        }))
+
+        // Atualizar estado com cards reordenados + cards de outra location
+        const otherCards = cards.filter(
+          (card) => card.location !== activeCard.location
+        )
+        setCards([...otherCards, ...updatedCards])
+
+        // Sincronizar com servidor
+        try {
+          const cardsToUpdate = updatedCards.map((card) => ({
+            id: card.id,
+            position: card.position,
+            location: card.location,
+          }))
+          await cardService.reorderCards(cardsToUpdate)
+        } catch (err) {
+          console.error("Erro ao reordenar cards:", err)
+        }
+      }
+    }
   }
 
   const handleDragCancel = () => {
@@ -185,24 +215,28 @@ function App() {
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragStart={handleDragStart}
-      onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
       <div className="min-h-screen flex flex-col bg-gray-50">
         {/* Header */}
         <header className="bg-white shadow-sm border-b border-gray-200 py-4 px-6">
-          <h1 className="text-3xl font-bold text-gray-800">
-            Dashboard com Drag & Drop
-          </h1>
-          {error && <p className="text-sm text-yellow-600 mt-2">⚠️ {error}</p>}
+          <div className="flex items-center justify-center gap-3">
+            <img src="/logo.svg" alt="Logo" className="w-10 h-10" />
+            <h1 className="text-3xl font-bold text-gray-800">Dashboard</h1>
+          </div>
+          {error && (
+            <p className="text-sm text-yellow-600 mt-2 text-center">
+              ⚠️ {error}
+            </p>
+          )}
         </header>
 
         <main className="flex-1 overflow-y-auto pb-4">
           <Dashboard
             cards={cards}
             onDeleteCard={handleDeleteCard}
-            onReorderCards={handleReorderCards}
+            onEditCard={handleEditCard}
           />
         </main>
 
@@ -210,7 +244,7 @@ function App() {
           <Carousel
             cards={cards}
             onDeleteCard={handleDeleteCard}
-            onReorderCards={handleReorderCards}
+            onEditCard={handleEditCard}
           />
         </div>
 
